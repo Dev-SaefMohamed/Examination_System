@@ -1,0 +1,35 @@
+﻿Exam (Base Class)
+
+This is an abstract class → it cannot be used directly, but other classes will inherit from it (PracticeExam, FinalExam).
+
+Properties
+
+Subject → which subject the exam belongs to.
+
+DurationMinutes → how long the exam lasts.
+
+Questions → list of all questions in this exam.
+
+QuestionAnswerKey → dictionary linking question ID to the correct answer (used later for correction).
+
+Mode → exam status: Queued, Starting, or Finished.
+
+Constructor
+
+Sets up the exam with a subject, duration, empty question list, and answer key.
+
+Default mode is Queued (exam created but not yet started).
+
+Methods
+
+ShowExam() → abstract (each type of exam shows differently).
+
+AddQuestion() → add a question and its correct answer to the exam.
+
+StartExam() → changes mode to Starting and notifies students (later we’ll improve with events).
+
+FinishExam() → changes mode to Finished.
+
+Enum: ExamMode
+
+Defines the possible states of an exam (Queued, Starting, Finished).

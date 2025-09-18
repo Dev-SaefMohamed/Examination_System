@@ -1,0 +1,53 @@
+﻿🔎 Detailed Explanation
+1. Purpose
+
+Represents a course/subject in the exam system.
+
+Example: A FinalExam might be for the subject "CS101 – Programming Fundamentals".
+
+2. Properties
+
+Code: short unique identifier. Example: "CS101".
+
+Name: full course name. Example: "Programming Fundamentals".
+
+Description: extra details (optional). Example: "Intro to OOP and C#".
+
+CreditHours: academic weight of the subject (default = 0).
+
+3. Constructor
+
+Ensures Code and Name are not empty.
+
+Normalizes Code → uppercase + no extra spaces.
+
+Example:
+
+var subj = new Subject("cs101", "Programming Fundamentals");
+Console.WriteLine(subj.Code); // CS101
+
+4. Methods
+
+ToString() → quick, one-line output. Example: "CS101 - Programming Fundamentals".
+
+Equals() + GetHashCode() → subjects are equal if their Code is the same (ignores case).
+
+GetFullInfo() → multi-line info, useful for showing subject details in console.
+
+5. Integration
+
+Every Exam will have a Subject property.
+
+Example:
+
+var subj = new Subject("CS101", "Programming Fundamentals");
+var exam = new FinalExam(subj, questions);
+Console.WriteLine(exam.Subject); // "CS101 - Programming Fundamentals"
+
+6. Why this design?
+
+Keeps subjects consistent across exams.
+
+Using Code as identity makes it easy to compare subjects.
+
+Simple enough for MVP, but can be extended later (IDs, database, etc.).

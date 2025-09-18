@@ -1,0 +1,43 @@
+﻿Explanation of Answer file
+
+1) Purpose
+
+Answer represents one option for a question.
+
+AnswerList is a collection of answers (like multiple choices).
+
+We need cloning because we may copy questions/exams without affecting the original answers.
+
+2) Answer Class
+
+Properties:
+
+Text: the answer text.
+
+IsCorrect: true if this is the right answer.
+
+Constructor:
+
+Allows creating an answer quickly.
+
+Default IsCorrect = false.
+
+Clone():
+
+Creates a new Answer with the same values.
+
+Useful when we copy questions.
+
+ToString():
+
+Returns a string like "Option A (Correct)".
+
+Helpful for printing and debugging.
+
+3) AnswerList Class
+
+Inherits from List<Answer> so it has all list features.
+
+Clone(): creates a new list and copies every answer (deep copy).
+
+This way, changing the original list won’t affect the cloned one.hod to copy the whole list safely.

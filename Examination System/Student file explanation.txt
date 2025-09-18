@@ -1,0 +1,62 @@
+﻿Purpose of the Student Class
+
+The Student class represents a person who takes an exam inside our Examination System.
+
+It’s not just a name or ID — it also tracks the answers that the student gives during the exam.
+
+Later, when the exam needs to be corrected, the system can check the student’s answers against the correct answers.
+
+So the main goal of this class is to:
+
+Identify the student (using ID and Name).
+
+Store the answers the student submits.
+
+Provide functions to submit or review answers.
+
+🧩 Key Details
+
+Student Identity
+
+Each student has an ID (unique number) and Name (for identification).
+
+Answer Tracking
+
+The class uses a dictionary to map Question IDs → Answers.
+
+Example:
+
+Question 1 → "True"
+
+Question 2 → "Option C"
+
+This makes it very easy to know exactly what a student answered for each question.
+
+Submitting Answers
+
+Students can add new answers or update existing ones (if they change their mind).
+
+This reflects real exam behavior — you can overwrite your answer before submitting.
+
+Reviewing Answers
+
+The student can print out or display all the answers they submitted.
+
+Useful for practice exams where students see what they answered.
+
+📝 Why Do We Need It?
+
+Without the Student class, our system would only have questions and exams — but no actual participant.
+
+It connects the user of the exam (student) with the exam content (questions/answers).
+
+Later, this class will interact with the Exam class to:
+
+Notify students when an exam starts.
+
+Collect their answers.
+
+Store results.
+
+✅ In short:
+The Student class is the bridge between humans and the exam system. It makes sure each student’s identity and answers are separated, tracked, and stored safely.

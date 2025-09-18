@@ -1,0 +1,27 @@
+﻿Inheritance
+
+PracticeExam inherits from Exam.
+
+This means it gets all properties (Questions, Subject, Duration, etc.) and methods from Exam.
+
+Constructor
+
+Takes a Subject and duration, then passes them to the base Exam constructor using : base(...).
+
+ShowExam()
+
+We override the abstract ShowExam() method from the base class.
+
+Here, we print exam info (subject + duration).
+
+For each question:
+
+Show the header and body.
+
+Also display the correct answer (this is unique to practice exams).
+
+🎯 Key Idea
+
+PracticeExam lets students learn by showing them the correct answers immediately after the exam.
+
+This is different from FinalExam (which we’ll build next), where answers are hidden.

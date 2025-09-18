@@ -1,0 +1,170 @@
+﻿QuestionList is a small class that extends List<Question> and adds logging: whenever you add a Question to this list, it also writes a human-readable record of that question (and its answers) into a file. Each QuestionList instance has its own log file path.
+
+Responsibilities (what this class does)
+
+Store Question objects just like a normal List<Question>.
+
+When a question is added, append a formatted entry about the question into a text log file.
+
+Provide helpers to read the log lines and clear the log file.
+
+Keep the logging simple, human-readable, and UTF-8 encoded.
+
+Public API (what you will use)
+
+QuestionList(string logFilePath) — constructor (requires the path to the log file).
+
+new void Add(Question q) — adds a question to the in-memory list and logs it to file.
+
+IEnumerable<string> ReadLogLines() — lazily read back the log file lines.
+
+void ClearLog() — delete the log file for this QuestionList.
+
+Implementation details — important points
+1. List<T>.Add is not virtual
+
+List<T>.Add cannot be overridden because it is not virtual. The class uses the new keyword to hide the base Add method:
+
+public new void Add(Question q) { base.Add(q); LogQuestion(q); }
+
+
+Consequence:
+
+If code calls Add through a variable typed as QuestionList, the hidden Add runs (and logs).
+
+If code has a List<Question> reference to the same object and calls Add, it will call the base List.Add (no logging).
+Recommendation: If you need guaranteed logging regardless of how the object is referenced, prefer composition (wrap a List<Question> internally and expose methods) or implement a custom collection that implements ICollection<Question> so you control all public add paths.
+
+2. Constructor and LogFilePath
+
+The constructor requires a non-empty logFilePath. This path is stored and used for log IO.
+
+The code ensures the directory exists before writing (Directory.CreateDirectory(Path.GetDirectoryName(LogFilePath))).
+
+3. Logging format and encoding
+
+Logging uses StreamWriter with Encoding.UTF8 — this supports Arabic and other non-ASCII characters.
+
+Each log entry is human readable, with:
+
+A separator line
+
+Timestamp in ISO 8601 UTC (DateTime.UtcNow:o)
+
+Header / Body / Marks
+
+Answers list with IsCorrect flags
+Example lines:
+
+--------------------------------------------------
+Timestamp: 2025-09-18T17:25:30.1234567Z
+Question: Q1 - Types
+Body: Which type is value type?
+Marks: 3
+Answers:
+  - int | IsCorrect: True
+  - string | IsCorrect: False
+
+
+This format is easy for humans, but if you need machine parsing later, use JSON.
+
+4. Error handling
+
+Logging is wrapped in a try/catch. If writing fails, the code prints a warning to console rather than crashing the app. This is good for an MVP, but in production you should use a proper logging framework and fail-safe strategies.
+
+5. Thread-safety
+
+Current implementation is not thread-safe. If multiple threads call Add concurrently, file writes can overlap or interleave.
+
+Solutions:
+
+Use a lock around LogQuestion.
+
+Queue log entries in a ConcurrentQueue<string> and run a single writer background task.
+
+Use an asynchronous logging library (Serilog, NLog) with thread-safe sinks.
+
+6. Testability
+
+For unit tests:
+
+Use a temporary test file path (e.g., Path.GetTempFileName() or Path.Combine(Path.GetTempPath(), "test_log.txt")).
+
+Call qList.Add(q) and assert file exists and contains expected lines.
+
+To keep tests isolated, call ClearLog() or delete the temp file in teardown.
+
+For better testability, consider abstracting filesystem access (use System.IO.Abstractions or an IFileWriter interface) so you can mock file operations in tests.
+
+Usage example (simple)
+var qList = new QuestionList("logs/questions_log.txt");
+
+var answers = new AnswerList();
+answers.Add(new Answer("True", true));
+answers.Add(new Answer("False", false));
+
+var q = new TrueFalseQuestion("Q1", "Is C# statically typed?", 2, answers);
+
+// Add will both store in list and append to the log file
+qList.Add(q);
+
+// Read log lines
+foreach (var line in qList.ReadLogLines())
+    Console.WriteLine(line);
+
+// Clear the log file
+qList.ClearLog();
+
+Common pitfalls and how to avoid them
+
+No logging when referenced as base type
+
+If you store the object into a List<Question> variable, Add won’t call the logging behavior. Avoid exposing QuestionList as List<Question> — keep the QuestionList type in signatures.
+
+Long-running or blocking file writes
+
+StreamWriter append can block. For UI or high-throughput apps, use async writes or a background writer to avoid blocking the thread that calls Add.
+
+Log file size growth
+
+If many questions are added over time, the log file will grow. Consider log rotation (create a new file per day or per size limit) or use a rolling logger.
+
+Security / privacy
+
+Be careful not to log sensitive data (student answers before grading or personal info) to files accessible to others.
+
+Improvements you can make later (priorities)
+
+Structured logging (JSON) — easier to parse and analyze.
+
+Make logging asynchronous — use WriteLineAsync or a background task.
+
+Replace inheritance-with-new by composition:
+
+class QuestionList { private readonly List<Question> items = new(); public void Add(Question q) { items.Add(q); LogQuestion(q); } }
+
+This guarantees logging always runs and avoids the new hiding issue.
+
+Use a logging library (Serilog, NLog) — features like sinks, rotation, levels.
+
+Add log rotation or daily files — e.g., logs/questions_2025-09-18.log.
+
+Make it thread-safe (lock or background writer).
+
+Unit test checklist
+
+Test that calling Add appends a log file line.
+
+Test that ReadLogLines() returns content matching what was logged.
+
+Test ClearLog() deletes the file.
+
+Test error handling by giving an invalid path (expect it to not crash—depending on your design).
+
+Integration notes (how it fits with whole project)
+
+QuestionList is the centralized place where you store questions and also get an audit trail.
+
+Exam objects can hold a reference to a QuestionList — when you build an exam you add questions to its QuestionList, and the file becomes the exam's question log.
+
+Use the logs for debugging, audit, or to rebuild a question bank.

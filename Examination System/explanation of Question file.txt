@@ -1,0 +1,125 @@
+﻿This file defines a base Question type and three concrete question types (TrueFalseQuestion, ChooseOneQuestion, ChooseAllQuestion).
+Each question holds header/body/marks and an AnswerList. Child classes implement Show() to print the question. One important bug in the provided code: the Clone() implementation returns an anonymous object (invalid as a clone). I explain why that is wrong and show a correct cloning pattern below.
+
+Detailed explanation (by part)
+namespace ExamSystem
+
+A simple namespace to group all project classes. Keeps the project organized and avoids name collisions.
+
+public abstract class Question : ICloneable
+
+Purpose: common blueprint for all questions. Marked abstract because we never create a plain Question — we create concrete types that inherit from it.
+
+Properties
+
+public string Header { get; set; }
+Short title or label for the question.
+
+public string Body { get; set; }
+The text of the question.
+
+public int Marks { get; set; }
+Weight of the question.
+
+public AnswerList Answers { get; set; }
+The collection of answer options (uses AnswerList defined earlier).
+--> public Question(string header, string body, int marks, AnswerList answers)
+
+Initializes the question fields. Suggestion: guard against answers == null by using Answers = answers ?? new AnswerList() to avoid null references later.
+
+Abstract method Show()
+
+public abstract void Show();
+Forces each derived class to implement its own display logic (true/false, multiple choices, etc.).
+
+ToString()
+
+A friendly string for logging/debugging. Good for writing into logs or console quickly.
+
+Clone() (bug in provided code)
+
+The current Clone() returns an anonymous object:
+
+return new
+{
+    Header,
+    Body,
+    Marks,
+    Answers = (AnswerList)Answers.Clone()
+};
+
+
+That is wrong because:
+
+An anonymous object has no type matching Question.
+
+ICloneable.Clone() must return an object, but callers expecting a Question will need a cast — casting an anonymous object to Question will fail at runtime.
+
+Correct approach: Provide a typed clone method that returns a Question (or make Clone() abstract and implement it in derived classes). Example patterns below.
+
+Child classes (TrueFalseQuestion, ChooseOneQuestion, ChooseAllQuestion)
+
+Each class:
+
+Inherits Question.
+
+Calls base constructor to fill header/body/marks/answers.
+
+Implements Show() to print in the needed format:
+
+TrueFalseQuestion prints two options (True / False).
+
+ChooseOneQuestion prints options with numeric indexes.
+
+ChooseAllQuestion prints options and instructs the user to pick all that apply.
+
+Notes
+
+Show() is presentation logic for a console MVP. If you later build a GUI/web UI, this method would either be removed or replaced with a view-specific layer.
+
+Fixing the Clone problem — recommended patterns
+
+Option A — typed abstract Clone (recommended)
+
+Make the base declare a typed abstract clone and implement it per derived class:
+
+public abstract class Question : ICloneable
+{
+    // ... properties, constructor, Show, ToString ...
+
+    // typed clone every derived class must implement
+    public abstract Question Clone();
+
+    // explicit ICloneable implementation to satisfy interface
+    object ICloneable.Clone() => Clone();
+}
+
+
+Then in a derived class:
+
+public class TrueFalseQuestion : Question
+{
+    public TrueFalseQuestion(string header, string body, int marks, AnswerList answers)
+        : base(header, body, marks, answers) { }
+
+    public override Question Clone()
+    {
+        // clone answers and create a new instance of the same concrete type
+        return new TrueFalseQuestion(Header, Body, Marks, (AnswerList)Answers.Clone());
+    }
+
+    public override void Show() { /* ... */ }
+}
+
+
+Why this is better
+
+The returned object is a Question, so callers can safely cast or use it as Question.
+
+Each derived class can ensure any type-specific fields are copied correctly.
+
+Option B — copy constructor (another good approach)
+
+Implement a protected copy constructor in Question and call it from derived copy constructors.
+
+Useful if objects get more complex.
